@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ethereal | Boutique Online</title>
+    <style>
+        :root {
+            --gold: #c5a059;
+            --dark: #1a1a1a;
+            --light: #f9f9f9;
+            --white: #ffffff;
+            --grey: #888;
+            --border: #eeeeee;
+        }
+
+        * { box-sizing: border-box; font-family: 'Cormorant Garamond', serif; margin: 0; padding: 0; }
+
+        body { background-color: var(--white); color: var(--dark); line-height: 1.6; }
+
+        /* --- HEADER --- */
+        header {
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            position: sticky; top: 0; background: rgba(255,255,255,0.95); z-index: 100;
+        }
+
+        .logo { font-size: 24px; font-weight: bold; letter-spacing: 4px; text-transform: uppercase; }
+
+        .nav-links { display: flex; gap: 30px; }
+        .nav-links a { text-decoration: none; color: var(--dark); font-size: 14px; text-transform: uppercase; letter-spacing: 1px; cursor: pointer; }
+        .nav-links a:hover { color: var(--gold); }
+
+        .cart-icon { position: relative; cursor: pointer; }
+        .cart-count { 
+            position: absolute; top: -10px; right: -10px; 
+            background: var(--gold); color: white; 
+            width: 18px; height: 18px; border-radius: 50%; 
+            font-size: 11px; display: flex; align-items: center; justify-content: center; 
+        }
+
+        /* --- HERO --- */
+        .hero {
+            height: 60vh;
+            background: url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1600&q=80') center/cover;
+            display: flex; align-items: center; justify-content: center;
+            color: white; text-align: center; margin-bottom: 50px;
+        }
+        .hero-content { background: rgba(0,0,0,0.2); padding: 40px; backdrop-filter: blur(5px); }
+        .hero h1 { font-size: 48px; margin-bottom: 10px; font-weight: 300; }
+
+        /* --- PRODUCT GRID --- */
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 5%; }
+        
+        .section-title { text-align: center; margin-bottom: 40px; font-size: 32px; font-weight: 300; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 40px;
+            margin-bottom: 80px;
+        }
+
+        .product-card { transition: 0.3s; }
+        .product-card:hover { transform: translateY(-5px); }
+        
+        .img-container {
+            width: 100%; height: 380px; overflow: hidden; background: var(--light);
+            margin-bottom: 15px; position: relative;
+        }
+        .img-container img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+        .product-card:hover img { scale: 1.05; }
+
+        .add-btn {
+            position: absolute; bottom: 0; width: 100%;
+            background: var(--dark); color: white; border: none;
+            padding: 12px; transform: translateY(100%); transition: 0.3s;
+            cursor: pointer; text-transform: uppercase; font-size: 12px;
+        }
+        .img-container:hover .add-btn { transform: translateY(0); }
+
+        .p-info { text-align: center; }
+        .p-cat { font-size: 12px; color: var(--grey); text-transform: uppercase; letter-spacing: 1px; }
+        .p-name { font-size: 18px; margin: 5px 0; }
+        .p-price { font-weight: bold; color: var(--gold); }
+
+        /* --- CART SIDEBAR --- */
+        .cart-overlay {
+            position: fixed; top: 0; right: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); display: none; z-index: 1000;
+        }
+        .cart-sidebar {
+            position: fixed; top: 0; right: -400px; width: 400px; height: 100%;
+            background: white; z-index: 1001; transition: 0.4s;
+            padding: 40px 30px; display: flex; flex-direction: column;
+        }
+        .cart-sidebar.open { right: 0; }
+        .cart-header { display: flex; justify-content: space-between; margin-bottom: 30px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+        .cart-items { flex-grow: 1; overflow-y: auto; }
+        .cart-item { display: flex; gap: 15px; margin-bottom: 20px; align-items: center; }
+        .cart-item img { width: 60px; height: 80px; object-fit: cover; }
+        .cart-footer { border-top: 1px solid var(--border); padding-top: 20px; }
+        .total { display: flex; justify-content: space-between; font-size: 20px; margin-bottom: 20px; }
+        .checkout-btn { width: 100%; background: var(--dark); color: white; padding: 15px; border: none; cursor: pointer; letter-spacing: 2px; }
+
+        @media (max-width: 600px) {
+            .cart-sidebar { width: 100%; right: -100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">Ethereal</div>
+        <nav class="nav-links">
+            <a onclick="filter('Todos')">Todos</a>
+            <a onclick="filter('Ropa')">Ropa</a>
+            <a onclick="filter('Accesorios')">Accesorios</a>
+        </nav>
+        <div class="cart-icon" onclick="toggleCart()">
+            <span>🛒</span>
+            <div class="cart-count" id="cart-count">0</div>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Nueva Colección</h1>
+            <p>Elegancia en cada detalle</p>
+        </div>
+    </section>
+
+    <div class="container">
+        <h2 class="section-title" id="cat-title">Nuestros Productos</h2>
+        <div class="grid" id="product-grid">
+            </div>
+    </div>
+
+    <div class="cart-overlay" id="overlay" onclick="toggleCart()"></div>
+    <div class="cart-sidebar" id="sidebar">
+        <div class="cart-header">
+            <h3>Tu Carrito</h3>
+            <span style="cursor:pointer" onclick="toggleCart()">✖</span>
+        </div>
+        <div class="cart-items" id="cart-items">
+            </div>
+        <div class="cart-footer">
+            <div class="total">
+                <span>Total:</span>
+                <span id="cart-total">0.00€</span>
+            </div>
+            <button class="checkout-btn" onclick="checkout()">PAGAR AHORA</button>
+        </div>
+    </div>
+
+    <script>
+        const products = [
+            { id: 1, name: "Abrigo Camel Lana", cat: "Ropa", price: 189.00, img: "https://images.unsplash.com/photo-1539533109447-f3c541a12854?auto=format&fit=crop&w=500&q=80" },
+            { id: 2, name: "Reloj Minimal Gold", cat: "Accesorios", price: 120.00, img: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=500&q=80" },
+            { id: 3, name: "Vestido Seda Negro", cat: "Ropa", price: 210.00, img: "https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=500&q=80" },
+            { id: 4, name: "Bolso Piel Estructurado", cat: "Accesorios", price: 155.00, img: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=500&q=80" },
+            { id: 5, name: "Gafas de Sol Classic", cat: "Accesorios", price: 85.00, img: "https://images.unsplash.com/photo-1511499767390-90342f16b20f?auto=format&fit=crop&w=500&q=80" },
+            { id: 6, name: "Suéter Cachemira Cream", cat: "Ropa", price: 95.00, img: "https://images.unsplash.com/photo-1574201635302-388dd92a4c3f?auto=format&fit=crop&w=500&q=80" }
+        ];
+
+        let cart = [];
+
+        function renderProducts(filterCat = 'Todos') {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = '';
+            
+            const filtered = filterCat === 'Todos' ? products : products.filter(p => p.cat === filterCat);
+            
+            filtered.forEach(p => {
+                grid.innerHTML += `
+                    <div class="product-card">
+                        <div class="img-container">
+                            <img src="${p.img}" alt="${p.name}">
+                            <button class="add-btn" onclick="addToCart(${p.id})">Añadir al Carrito</button>
+                        </div>
+                        <div class="p-info">
+                            <p class="p-cat">${p.cat}</p>
+                            <h3 class="p-name">${p.name}</h3>
+                            <p class="p-price">${p.price.toFixed(2)}€</p>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function filter(cat) {
+            document.getElementById('cat-title').innerText = cat;
+            renderProducts(cat);
+        }
+
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            cart.push(product);
+            updateCart();
+            if(!document.getElementById('sidebar').classList.contains('open')) toggleCart();
+        }
+
+        function updateCart() {
+            const cartList = document.getElementById('cart-items');
+            const countLabel = document.getElementById('cart-count');
+            const totalLabel = document.getElementById('cart-total');
+            
+            cartList.innerHTML = '';
+            let total = 0;
+
+            cart.forEach((item, index) => {
+                total += item.price;
+                cartList.innerHTML += `
+                    <div class="cart-item">
+                        <img src="${item.img}">
+                        <div style="flex:1">
+                            <p style="font-size:14px; font-weight:bold">${item.name}</p>
+                            <p style="color:var(--gold)">${item.price.toFixed(2)}€</p>
+                        </div>
+                        <span style="cursor:pointer; color:var(--grey)" onclick="removeItem(${index})">✕</span>
+                    </div>
+                `;
+            });
+
+            countLabel.innerText = cart.length;
+            totalLabel.innerText = total.toFixed(2) + '€';
+        }
+
+        function removeItem(index) {
+            cart.splice(index, 1);
+            updateCart();
+        }
+
+        function toggleCart() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('overlay').style.display = 
+                document.getElementById('sidebar').classList.contains('open') ? 'block' : 'none';
+        }
+
+        function checkout() {
+            if(cart.length === 0) return alert("Tu carrito está vacío");
+            alert("¡Pedido realizado con éxito! Gracias por comprar en Ethereal.");
+            cart = [];
+            updateCart();
+            toggleCart();
+        }
+
+        renderProducts();
+    </script>
+</body>
+</html>
